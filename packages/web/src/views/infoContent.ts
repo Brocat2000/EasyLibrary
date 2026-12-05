@@ -31,7 +31,7 @@ export const INFO_TAB_ORDER: InfoTabId[] = [
   "changelog",
 ];
 
-export const CURRENT_VERSION = "v2.4.2";
+export const CURRENT_VERSION = "v2.4.3";
 
 export const OPEN_SOURCE_ITEMS = [
   {
@@ -106,12 +106,17 @@ const DEFAULT_COPY: InfoCopy = {
       body:
         "简介\n" +
         "EasyLibrary 是一款面向图书馆座位查询与预约辅助的桌面工具，支持座位状态查看、平面图选座、收藏、插座标注、一键选座和定时选座。\n\n" +
+        "项目初衷\n" +
+        "EasyLibrary 由 Brocat2000 与伙伴共同开发，希望让选座更方便，把时间留给更有意义的事。\n\n" +
         "数据来源\n" +
         "座位空余、预约状态和房间信息来自学校图书馆座位系统。\n" +
         "插座标注、收藏、设置和定时任务保存在本机数据库。\n" +
         "所有预约结果以学校系统返回结果为准。\n\n" +
         "非官方声明\n" +
         "本软件为个人学习项目，与学校及图书馆无官方关联，不提供学校系统之外的座位保证。\n\n" +
+        "使用约定\n" +
+        "当前版本及以后由 Brocat2000 维护的所有版本，对图书馆系统的访问频率与正常人类访问频率一致，不会给图书馆系统造成额外负担。\n" +
+        "为保证资源平等，任何人不得以本项目源码为基础制作任何自动化抢座或占座脚本。学校凭证隔日过期，本身也不支持此类操作；违者后果自行承担。\n\n" +
         "项目主页\n" +
         "https://github.com/Brocat2000/EasyLibrary\n\n" +
         "主要技术栈\n" +
@@ -181,6 +186,8 @@ const DEFAULT_COPY: InfoCopy = {
       label: "更新日志",
       title: "更新日志",
       body:
+        "v2.4.3\n" +
+        "新增：软件信息页与 README 增加项目初衷、访问频率承诺与禁止抢座声明。\n\n" +
         "v2.4.2\n" +
         "新增：软件信息页展示项目主页链接。\n" +
         "优化：信息页正文中的网址可直接点击打开。\n" +
