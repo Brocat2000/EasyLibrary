@@ -4,6 +4,30 @@
 当前工作目录始终是最新版本；历史版本以 `北科大图书馆选座_vX.Y` 文件夹形式备份在同级目录。
 备份只包含程序与文档，**不含 auth.json 登录凭证**，也不含 __pycache__ 缓存。
 
+## v2.4.1 — 2026-12-05（包版本 2.4.1）
+
+### 版本与范围
+
+- 根目录及 `shared`、`core`、`web`、`shell-electron` 四个子包版本统一升级为 **2.4.1**；信息页版本常量改为 `v2.4.1`。
+- 仅调整信息页内容与文案，未改动选座、预约、登录、定时任务和自动更新的逻辑。
+
+### 新增功能
+
+- **Android版标签**：软件信息页新增“Android版”标签页，正文为“正在开发中”，并说明开发完成后会在此提供下载方式与安装说明。
+- 标签顺序调整为：软件信息 / 使用指南 / Android版 / 隐私与数据 / 开源许可 / 更新日志。
+- 更新日志页新增 v2.4.1 条目；“已知限制”中 Android 一行改为指向“Android版”标签。
+
+### 验证结果
+
+- 全工作区类型检查通过；shared 23、core 35、web 13、shell-electron 7，**共 78 项测试通过**（`infoContent` 测试按 `INFO_TAB_ORDER` 遍历，新标签自动纳入校验）。
+- 全量构建通过，`packages/web/dist` 正常产出。
+
+### 发布链路
+
+- 仓库 `Brocat2000/EasyLibrary` 首次跑通 Actions：tag `v2.4.0` 触发 run `47483816400` 成功，Release 含 Setup、portable、blockmap 与 `latest.yml`。
+- 踩坑记录：仓库对象格式必须是 **SHA-1**。若建库时选了 SHA-256，runner 上的 Git 只支持 SHA-1，`actions/checkout` 会持续报 `couldn't find remote ref <sha>`，与本项目代码无关；解决办法是重建 SHA-1 仓库并重新 `git init`。
+- `actions/checkout` 在 tag 事件下显式指定 `ref: ${{ github.ref }}`，避免按原始 commit SHA 抓取。
+
 ## v2.4 — 2026-12-04（包版本 2.4.0，M5 全部完成）
 
 ### 版本与范围

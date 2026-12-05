@@ -1,6 +1,7 @@
 export type InfoTabId =
   | "about"
   | "guide"
+  | "android"
   | "privacy"
   | "licenses"
   | "changelog";
@@ -24,12 +25,13 @@ export interface InfoOverrides {
 export const INFO_TAB_ORDER: InfoTabId[] = [
   "about",
   "guide",
+  "android",
   "privacy",
   "licenses",
   "changelog",
 ];
 
-export const CURRENT_VERSION = "v2.4.0";
+export const CURRENT_VERSION = "v2.4.1";
 
 export const OPEN_SOURCE_ITEMS = [
   {
@@ -140,6 +142,13 @@ const DEFAULT_COPY: InfoCopy = {
         "房间没有背景图：可能是本地背景资源缺失，不影响座位数据查询。\n" +
         "软件运行异常：可查看 %APPDATA%\\EasyLibrary\\logs\\main.log。",
     },
+    android: {
+      label: "Android版",
+      title: "Android 版",
+      body:
+        "正在开发中。\n\n" +
+        "Android 版尚未发布，开发完成后会在这里提供下载方式与安装说明。",
+    },
     privacy: {
       label: "隐私与数据",
       title: "隐私与数据",
@@ -170,6 +179,8 @@ const DEFAULT_COPY: InfoCopy = {
       label: "更新日志",
       title: "更新日志",
       body:
+        "v2.4.1\n" +
+        "新增：软件信息页新增“Android版”标签，当前显示正在开发中。\n\n" +
         "v2.4.0\n" +
         "新增：软件信息页与软件更新面板。\n" +
         "新增：通过 GitHub Releases 检查、下载并安装新版本。\n" +
@@ -184,7 +195,7 @@ const DEFAULT_COPY: InfoCopy = {
         "已知限制\n" +
         "实时数据可用性取决于学校图书馆系统。\n" +
         "自动更新仅在安装版中可用，免安装版请手动下载。\n" +
-        "Android 版本计划在 M6 阶段推进。",
+        "Android 版正在开发中，可查看“Android版”标签了解进展。",
     },
   },
 };

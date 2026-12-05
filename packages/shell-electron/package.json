@@ -1,7 +1,7 @@
 {
   "name": "@easylibary/shell-electron",
   "productName": "EasyLibrary",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "EasyLibrary 北科大图书馆选座桌面端",
   "author": "EasyLibrary",
   "private": true,
