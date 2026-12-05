@@ -31,7 +31,7 @@ export const INFO_TAB_ORDER: InfoTabId[] = [
   "changelog",
 ];
 
-export const CURRENT_VERSION = "v2.4.3";
+export const CURRENT_VERSION = "v2.4.4";
 
 export const OPEN_SOURCE_ITEMS = [
   {
@@ -179,6 +179,7 @@ const DEFAULT_COPY: InfoCopy = {
       label: "开源许可",
       title: "开源项目与许可证",
       body:
+        "本项目自身以 MIT 许可证开源，全文见仓库根目录 LICENSE 文件；复用代码时请保留版权声明与许可声明。\n" +
         "EasyLibrary 使用了以下开源项目。感谢相关开发者和开源社区。\n" +
         "下方许可证信息已按各依赖包 package.json 的 license 字段核对。",
     },
@@ -186,6 +187,9 @@ const DEFAULT_COPY: InfoCopy = {
       label: "更新日志",
       title: "更新日志",
       body:
+        "v2.4.4\n" +
+        "新增：仓库补充 MIT 许可证文件（LICENSE）。\n" +
+        "优化：软件信息页“开源许可”标签说明本项目自身采用 MIT 许可证。\n\n" +
         "v2.4.3\n" +
         "新增：软件信息页与 README 增加项目初衷、访问频率承诺与禁止抢座声明。\n\n" +
         "v2.4.2\n" +
