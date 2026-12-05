@@ -67,11 +67,21 @@ function renderLicenseTable(): string {
   `;
 }
 
+const URL_PATTERN = /https?:\/\/[^\s<>"'）)，。；、]+/g;
+
+/** 正文先转义再识别网址，避免文案里的 HTML 被当作标签执行。 */
+function linkifyBody(escaped: string): string {
+  return escaped.replace(
+    URL_PATTERN,
+    (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`,
+  );
+}
+
 function renderContent(): void {
   const tab = copy.tabs[currentTab];
   $("#infoContent").innerHTML = `
     <h3>${escapeHtml(tab.title)}</h3>
-    <div class="info-plain">${escapeHtml(tab.body)}</div>
+    <div class="info-plain">${linkifyBody(escapeHtml(tab.body))}</div>
     ${currentTab === "licenses" ? renderLicenseTable() : ""}
   `;
 }

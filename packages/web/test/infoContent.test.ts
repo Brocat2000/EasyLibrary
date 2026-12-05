@@ -17,6 +17,13 @@ describe("info content", () => {
     }
   });
 
+  it("软件信息页展示项目主页链接", () => {
+    const copy = getDefaultInfoCopy();
+    expect(copy.tabs.about.body).toContain(
+      "https://github.com/Brocat2000/EasyLibrary",
+    );
+  });
+
   it("合并页脚和标签页自定义文案", () => {
     const raw = JSON.stringify({
       footerNote: "自定义页脚说明",

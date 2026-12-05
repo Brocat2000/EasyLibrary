@@ -31,7 +31,7 @@ export const INFO_TAB_ORDER: InfoTabId[] = [
   "changelog",
 ];
 
-export const CURRENT_VERSION = "v2.4.1";
+export const CURRENT_VERSION = "v2.4.2";
 
 export const OPEN_SOURCE_ITEMS = [
   {
@@ -112,6 +112,8 @@ const DEFAULT_COPY: InfoCopy = {
         "所有预约结果以学校系统返回结果为准。\n\n" +
         "非官方声明\n" +
         "本软件为个人学习项目，与学校及图书馆无官方关联，不提供学校系统之外的座位保证。\n\n" +
+        "项目主页\n" +
+        "https://github.com/Brocat2000/EasyLibrary\n\n" +
         "主要技术栈\n" +
         "TypeScript、Electron、Vite、pnpm、better-sqlite3、electron-log。",
     },
@@ -179,6 +181,10 @@ const DEFAULT_COPY: InfoCopy = {
       label: "更新日志",
       title: "更新日志",
       body:
+        "v2.4.2\n" +
+        "新增：软件信息页展示项目主页链接。\n" +
+        "优化：信息页正文中的网址可直接点击打开。\n" +
+        "验证：2.4.0 客户端通过内置更新升级到 2.4.1 成功。\n\n" +
         "v2.4.1\n" +
         "新增：软件信息页新增“Android版”标签，当前显示正在开发中。\n\n" +
         "v2.4.0\n" +
