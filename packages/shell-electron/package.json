@@ -1,0 +1,33 @@
+{
+  "name": "@easylibary/shell-electron",
+  "productName": "EasyLibrary",
+  "version": "2.4.0",
+  "description": "EasyLibrary 北科大图书馆选座桌面端",
+  "author": "EasyLibrary",
+  "private": true,
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@easylibary/core": "workspace:*",
+    "@easylibary/shared": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22",
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "6.0.0",
+    "png-to-ico": "^3.0.2"
+  }
+}

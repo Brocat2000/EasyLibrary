@@ -1,0 +1,66 @@
+appId: com.easylibrary.app
+productName: EasyLibrary
+
+# GitHub Releases 自动更新源。owner 为仓库所有者；仓库名不同时同步修改 repo。
+publish:
+  - provider: github
+    owner: Brocat2000
+    repo: EasyLibrary
+    releaseType: release
+
+directories:
+  output: release
+  buildResources: resources
+
+# 使用新版 zip/tar.gz 工具集，避免旧版 winCodeSign .7z 在本机网络超时
+toolsets:
+  winCodeSign: 1.1.0
+  nsis: 1.2.1
+
+asar: true
+# better-sqlite3 用 N-API 预编译 .node，无需 node-gyp 源码重编译（本机无 VS）
+npmRebuild: false
+# better-sqlite3 含原生 .node，必须解包到 app.asar.unpacked 才能加载
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+
+# 出厂资源：种子库与开屏页资源，运行时经 process.resourcesPath 读取
+extraResources:
+  - from: resources/seed.db
+    to: seed.db
+  - from: resources/splash.html
+    to: splash.html
+  - from: resources/splash.png
+    to: splash.png
+  - from: resources/logo.png
+    to: logo.png
+
+# asar 内布局：out/ 放主进程与 preload，web/dist 放渲染层（对齐主进程 prod 相对路径）
+files:
+  - package.json
+  - from: out
+    to: out
+  - from: ../web/dist
+    to: web/dist
+
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  artifactName: EasyLibrary-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: EasyLibrary
+
+portable:
+  artifactName: EasyLibrary-portable-${version}.exe

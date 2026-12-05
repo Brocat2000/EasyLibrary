@@ -1,0 +1,30 @@
+# 登录凭证（含真实 token、cookie、学号、姓名），严禁提交
+auth.json
+
+# Python 运行缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行日志（本地排查用，不提交）
+logs/
+*.log
+
+# 本地数据库可能含个人使用记录，不提交；保留出厂种子库
+*.db
+*.db-*
+!packages/shell-electron/resources/seed.db
+credential.enc
+
+# 系统与编辑器杂项
+Thumbs.db
+.DS_Store
+
+# Node / TS 依赖与构建产物
+node_modules/
+dist/
+out/
+release/
+release-*/
+*.tgz
+*.tsbuildinfo

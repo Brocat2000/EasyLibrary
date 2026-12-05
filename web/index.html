@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北科大图书馆选座 · 空座与插座地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b569e'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3E座%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">座</div>
+      <div>
+        <h1>北科大图书馆选座</h1>
+        <p class="sub">空余座位 · 插座标注 · 一键预约</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="userChip" class="user-chip">未登录</span>
+      <button id="btnLogin" class="btn btn-primary">登录</button>
+      <button id="btnLogout" class="btn btn-ghost hidden">退出</button>
+      <button id="btnRefresh" class="btn btn-ghost" title="刷新">刷新</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <label class="field">
+        <span>视图</span>
+        <div class="seg" id="viewSeg">
+          <button class="seg-btn active" data-view="grid">窗格视图</button>
+          <button class="seg-btn" data-view="plan">平面图视图</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>日期</span>
+        <div class="day-chips" id="dayChips"></div>
+        <input type="date" id="dateInput" class="hidden">
+      </label>
+      <label class="field">
+        <span>时段</span>
+        <div class="time-pair">
+          <input type="time" id="timeStart" step="300">
+          <em>—</em>
+          <input type="time" id="timeEnd" step="300">
+        </div>
+      </label>
+      <label class="field grow">
+        <span>区域</span>
+        <select id="roomSelect"><option value="">全部区域</option></select>
+      </label>
+      <div class="field">
+        <span>筛选</span>
+        <div class="seg" id="filterSeg">
+          <button class="seg-btn active" data-filter="all">全部</button>
+          <button class="seg-btn" data-filter="nowfree">现在空着</button>
+          <button class="seg-btn" data-filter="free">所选时段可约</button>
+          <button class="seg-btn" data-filter="plug">只看有插座</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>插座</span>
+        <div class="field-btns">
+          <button id="btnMap" class="btn btn-primary" title="查看平面图识别结果并写入数据库">插座数据</button>
+          <button id="btnSettings" class="btn btn-ghost" title="插座数据来源、自动提取开关与恢复默认">插座设置</button>
+          <button id="btnJob" class="btn btn-ghost" title="创建/查看/取消定时选座计划任务">定时选座</button>
+          <button id="btnFoldAll" class="btn btn-ghost" title="收起/展开所有区域">收起全部</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary">
+    <div class="stat"><b id="statNowFree">–</b><span>此刻空位</span></div>
+    <div class="stat"><b id="statNowUsing">–</b><span>此刻在用</span></div>
+    <div class="stat"><b id="statFree">–</b><span>所选时段可约</span></div>
+    <div class="stat"><b id="statTotal">–</b><span>座位总数</span></div>
+    <div class="stat"><b id="statPlugFree">–</b><span>有插座且可约</span></div>
+    <div class="stat"><b id="statTagged">–</b><span>已标注插座</span></div>
+    <div class="legend">
+      <i class="dot free"></i>空闲
+      <i class="dot busy"></i>正在使用（已签到）
+      <i class="dot reserved"></i>已被预约（未签到）
+      <i class="dot off"></i>不可选
+    </div>
+    <div class="time-note" id="timeNote"></div>
+  </section>
+
+  <section class="mybar" id="myBar">
+    <div class="mybar-head">
+      <b>我的预约</b>
+      <span class="muted" id="myHint">登录后可查看、可取消</span>
+    </div>
+    <div class="my-list" id="myList"></div>
+  </section>
+
+  <section class="mybar favbar hidden" id="favBar">
+    <div class="mybar-head">
+      <b>★ 喜爱座位（偏好列表）</b>
+      <span class="muted" id="favHint"></span>
+      <button id="btnOneClick" class="btn btn-primary btn-sm" title="按偏好顺序选第一个可用座位预约，失败自动顺延">一键选座</button>
+    </div>
+    <p class="muted fav-tip">按偏好顺序排列，方格内 ▲▼ 可调整优先级；点「一键选座」会从最偏好的可用座位开始预约，被抢自动顺延到下一个。</p>
+    <div class="fav-grid" id="favList"></div>
+  </section>
+
+  <main id="rooms" class="rooms">
+    <div class="placeholder">点【登录】后即可看到实时座位</div>
+  </main>
+
+  <div id="planView" class="plan-view hidden"></div>
+
+  <footer class="foot">
+    <span>插座数据由学校平面图自动识别后<b>写入本机数据库 seats.db</b>（橙块=带电源）。座位空余与预约状态实时来自学校座位系统。</span>
+    <button id="btnDebug" class="link">原始数据</button>
+  </footer>
+</div>
+
+<!-- 预约确认 -->
+<div class="sheet-mask hidden" id="sheetMask">
+  <div class="sheet">
+    <h2 id="sheetTitle">预约座位</h2>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="sheetCancel">取消</button>
+      <button class="btn btn-primary" id="sheetConfirm">一键预约</button>
+    </div>
+  </div>
+</div>
+
+<!-- 插座数据（平面图识别结果，只读 + 写库） -->
+<div class="sheet-mask hidden" id="mapMask">
+  <div class="sheet sheet-lg">
+    <h2>插座数据 · 平面图识别</h2>
+    <p class="hint">依据学校平面图识别：<b>橙块=带电源</b>、<b>棕块=普通</b>；每根桌沿长边分两段，哪一段是橙色，那个座位就有电源。点【写入数据库】会把本区结果存进本机 <b>seats.db</b>，主页面“只看有插座”筛选即可用。</p>
+    <div class="map-row">
+      <label class="field">
+        <span>区域</span>
+        <select id="mapRoom"></select>
+      </label>
+      <span class="map-legend">
+        <i class="mp p"></i>带电源
+        <i class="mp n"></i>普通
+      </span>
+      <span class="map-count" id="mapCount"></span>
+    </div>
+    <div class="map-wrap" id="mapWrap">
+      <img id="mapImg" src="" alt="房间平面图">
+      <div id="mapDots" class="map-dots"></div>
+    </div>
+    <div class="sheet-actions wrap">
+      <button class="btn btn-primary" id="mapApply">写入数据库</button>
+      <button class="btn btn-ghost" id="mapClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 插座设置：自动提取开关 + 恢复默认 -->
+<div class="sheet-mask hidden" id="setMask">
+  <div class="sheet sheet-sm">
+    <h2>插座设置</h2>
+    <div class="set-list">
+      <label class="set-row">
+        <div class="set-text">
+          <b>从平面图自动提取插座</b>
+          <p>仅在数据库为空的启动时生效；关闭后不会自动用平面图数据填充。当前默认关闭。</p>
+        </div>
+        <input type="checkbox" id="setMapExtract">
+      </label>
+      <div class="set-row">
+        <div class="set-text">
+          <b>恢复默认带电插座</b>
+          <p>用出厂平面图数据整体重置，会覆盖当前标注与手动修改，操作前请确认。</p>
+        </div>
+        <button id="btnResetDefault" class="btn btn-ghost btn-sm">恢复默认</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-primary" id="setClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 定时选座计划任务 -->
+<div class="sheet-mask hidden" id="jobMask">
+  <div class="sheet sheet-sm">
+    <h2>定时选座</h2>
+    <p class="hint">创建后即使关闭本程序，到点仍会自动执行；若到点时电脑关机或未登录则不执行、重启后也不补跑。执行结束会弹 Windows 通知并在此留档，可随时打开本窗口查看或取消。</p>
+    <div id="jobBody"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="jobClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 平面图：悬停预览浮层（复用已抓数据，立即显示） -->
+<div id="seatPreview" class="seat-preview hidden"></div>
+
+<!-- 平面图：点击操作菜单 -->
+<div id="seatMenu" class="seat-menu hidden"></div>
+
+<!-- 平面图：预约时段选择 -->
+<div class="sheet-mask hidden" id="planReserveMask">
+  <div class="sheet sheet-sm">
+    <h2>预约座位</h2>
+    <div class="sheet-body" id="planReserveBody"></div>
+    <div class="time-pair plan-time">
+      <label><span>开始</span><input type="time" id="planTimeStart" step="300"></label>
+      <em>—</em>
+      <label><span>结束</span><input type="time" id="planTimeEnd" step="300"></label>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="planReserveCancel">取消</button>
+      <button class="btn btn-primary" id="planReserveConfirm">确认预约</button>
+    </div>
+  </div>
+</div>
+
+<div id="debugPanel" class="debug hidden">
+  <div class="debug-head">
+    <b>接口原始返回</b>
+    <button class="link" id="debugClose">收起</button>
+  </div>
+  <pre id="debugBody"></pre>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

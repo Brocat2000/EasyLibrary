@@ -1,0 +1,84 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_MIRROR: https://cdn.npmmirror.com/binaries/electron/
+      ELECTRON_BUILDER_BINARIES_MIRROR: https://cdn.npmmirror.com/binaries/electron-builder-binaries/
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # tag 事件下 checkout 默认按原始 commit SHA 抓取，服务端会拒绝并报
+          # "couldn't find remote ref <sha>"，这里改为按 ref 名抓取。
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify tag matches app version
+        shell: pwsh
+        run: |
+          $packageFiles = @(
+            "package.json",
+            "packages/shared/package.json",
+            "packages/core/package.json",
+            "packages/web/package.json",
+            "packages/shell-electron/package.json"
+          )
+          $versions = @($packageFiles | ForEach-Object {
+            (Get-Content -Raw $_ | ConvertFrom-Json).version
+          })
+          $uniqueVersions = @($versions | Select-Object -Unique)
+          if ($uniqueVersions.Count -ne 1) {
+            throw "Package versions are inconsistent: $($versions -join ', ')"
+          }
+          $tag = "${{ github.ref_name }}"
+          $version = $uniqueVersions[0]
+          if ($tag -ne "v$version") {
+            throw "Tag $tag does not match app version $version. Update all package versions before releasing."
+          }
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: Run tests
+        run: pnpm -r test
+
+      - name: Build all packages
+        run: pnpm -r build
+
+      - name: Package Electron app
+        run: pnpm --filter @easylibary/shell-electron exec electron-builder --publish never
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: true
+          files: |
+            packages/shell-electron/release/latest.yml
+            packages/shell-electron/release/*.exe
+            packages/shell-electron/release/*.blockmap
